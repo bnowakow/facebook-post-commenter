@@ -2,6 +2,11 @@ import com.restfb.Connection
 import com.restfb.FacebookClient
 import com.restfb.types.Post
 import mu.KLogger
+import java.io.BufferedReader
+import java.io.File
+import java.io.FileOutputStream
+import java.io.FileReader
+import java.io.OutputStream
 import kotlin.math.min
 
 class FpPostsProcessor (private val logger: KLogger,
@@ -14,6 +19,9 @@ class FpPostsProcessor (private val logger: KLogger,
     var postIds: MutableList<String> = ArrayList()
 
     private fun fetchAllPostsFromFanpage(fanpageId: String): ArrayList<Post> {
+
+        val file = File(System.getProperty("user.dir") + "/src/main/resources/fpPosts.txt")
+
         if (facebook4jProperties.getProperty("enabled") == "true") {
 
             var postConnection: Connection<Post> = restfbClient.fetchConnection(
@@ -24,6 +32,22 @@ class FpPostsProcessor (private val logger: KLogger,
             while (true) {
                 for (postList in postConnection) {
                     allPosts.addAll(postList)
+                    for (post in postList) {
+                        val postId = post.id
+                        // TODO extract to separate method since it's copied from FbacebookSharedPosts
+                        // write id's of fanpage posts to resource file to have it as backup when we'll again problem with obtaining fb api token
+                        if (!BufferedReader(FileReader(file)).lines().toList()
+                                .contains(post.id)
+                        ) {
+                            // ad post list doesn't contain post id
+                            logger.info("\t\t\tfanpage post is not in our list, trying to add: " + post.id.toString())
+                            val output: OutputStream = FileOutputStream(file, true)
+                            output.write((post.id + System.lineSeparator()).toByteArray())
+                            output.close()
+                        } else {
+                            logger.debug("\t\t\tfanpage post is already on our list: " + post.id.toString())
+                        }
+                    }
                 }
                 if (postConnection.nextPageUrl != null) {
                     postConnection = restfbClient.fetchConnectionPage(postConnection.nextPageUrl, Post::class.java)
@@ -34,7 +58,14 @@ class FpPostsProcessor (private val logger: KLogger,
 
             return allPosts
         } else {
-            return arrayListOf<Post>()
+            // read previously saved cached id's of fanpage posts
+            var arrayList = arrayListOf<Post>()
+            for (postId in BufferedReader(FileReader(file)).lines().toList()) {
+                val post: Post = Post()
+                post.id = postId
+                arrayList.add(post)
+            }
+            return arrayList
         }
     }
 

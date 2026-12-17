@@ -10,7 +10,7 @@ fun main() {
     val facebook4jProperties = Facebook4jProperties()
     val facebookProperties = FacebookProperties()
     val restfbClient = com.restfb.DefaultFacebookClient(facebook4jProperties.getProperty("oauth.accessToken"),
-        facebook4jProperties.getProperty("oauth.appSecret"), com.restfb.Version.VERSION_19_0)
+        facebook4jProperties.getProperty("oauth.appSecret"), com.restfb.Version.VERSION_22_0)
     val facebookReplies = FacebookReplies(facebook, restfbClient, facebookProperties, facebook4jProperties)
 
     var facebookSharedPosts: FacebookSharedPosts? = null

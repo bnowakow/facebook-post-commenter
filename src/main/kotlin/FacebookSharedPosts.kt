@@ -145,7 +145,7 @@ class FacebookSharedPosts (
         logger.debug("trying to click on login button")
 //        takeScreenshot("trying_to_click_on_login_button")
         driver.findElement(By.name("login")).click()
-        // TODO detect captcha and wait for input from console that captcha has been solved
+        // TODO detect captcha and wait/**/ for input from console that captcha has been solved
         // DEBUG line below breakpoint for captcha
         Thread.sleep(6000)
     }

@@ -145,6 +145,7 @@ class FacebookReplies(private val facebook: Facebook,
     }
 
     private fun replyToComment(comment: Comment): Boolean {
+
         facebook.likePost(comment.id)
         val replyMessage: String = randomizeThankYouReply()
         logger.info("\t\t\t\ttrying replying with '${replyMessage.replace("\n", "")}'")
